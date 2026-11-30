@@ -14,7 +14,7 @@ void ServerUtils::messegeGetter(SOCKET& clientSocket, MessegesMutex* mmIn)
         iResult = recv(clientSocket, recvbuf, recvbuflen, 0);
         if (iResult > 0)
         {
-            string incoming(recvbuf, iResult);
+            std::string incoming(recvbuf, iResult);
 
             //mmIn->push("\r\x1b[2K");
             mmIn->push(incoming);
@@ -64,6 +64,8 @@ int ServerUtils::waitReturnIP(int port)
 
     while (true)
     {
+        senderLen = sizeof(sender);
+
         int iResult = recvfrom(
             socketFull,
             recvbuf,
@@ -93,7 +95,6 @@ int ServerUtils::waitReturnIP(int port)
                 reinterpret_cast<sockaddr*>(&sender),
                 senderLen
             );
-            wprintf(L"2122123132\n");
 
             if (sendResult == SOCKET_ERROR)
             {
@@ -101,4 +102,57 @@ int ServerUtils::waitReturnIP(int port)
             }
         }
     }
+
+    return 0;
+}
+
+std::vector<std::pair<std::string, std::string>> ServerUtils::getIPs(SOCKET IPsock, sockaddr_in broadcastAddr)
+{
+    std::vector<std::pair<std::string, std::string>> IPs;
+
+    sockaddr_in senderAddr{};
+    int senderAddrLen = sizeof(senderAddr);
+    char recvbuf[512];
+    int recvbuflen = 512;
+
+    const char* response = "DISCOVER";
+
+    int sendResult = sendto(
+        IPsock,
+        response,
+        static_cast<int>(strlen(response)),
+        0,
+        reinterpret_cast<sockaddr*>(&broadcastAddr),
+        sizeof(broadcastAddr)
+    );
+
+    while (true)
+    {
+        senderAddrLen = sizeof(senderAddr);
+        int resultRecv = recvfrom(IPsock, recvbuf, recvbuflen - 1, NULL, (sockaddr*)&senderAddr, &senderAddrLen);
+
+        if (resultRecv == SOCKET_ERROR)
+        {
+            int error = WSAGetLastError();
+            if (error == WSAETIMEDOUT)
+            {
+                break;
+            }
+            else
+            {
+                std::cerr << "Error recvfrom: " << error << std::endl;
+                break;
+            }
+        }
+        else
+        {
+            recvbuf[resultRecv] = '\0';
+            char ipStr[INET_ADDRSTRLEN]{};
+            inet_ntop(AF_INET, &senderAddr.sin_addr, ipStr, sizeof(ipStr));
+
+            IPs.push_back({ ipStr, recvbuf });
+        }
+    }
+
+    return IPs;
 }

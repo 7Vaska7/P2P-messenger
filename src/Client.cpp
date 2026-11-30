@@ -17,11 +17,11 @@ int startClient(MessegesMutex& mmOut, MessegesMutex& mmIn)
     std::cout << ">> ";
 
     ClientUtils clientUtils;
-    thread tMessege(&ClientUtils::messegesGetter, ref(clientUtils), ref(mmOut), ref(mmIn));
+    std::thread tMessege(&ClientUtils::messegesGetter, std::ref(clientUtils), std::ref(mmOut), std::ref(mmIn));
     
     while (true)
     {
-        string temp = mmIn.pop();
+        std::string temp = mmIn.pop();
         std::cout << temp;
 
         if (temp[0] == '\x1A')
@@ -29,4 +29,6 @@ int startClient(MessegesMutex& mmOut, MessegesMutex& mmIn)
             break;
         }
     }
+
+    return 0;
 }

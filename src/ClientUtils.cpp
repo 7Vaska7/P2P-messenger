@@ -65,9 +65,9 @@ void ClientUtils::messegesGetter(MessegesMutex& mmOut, MessegesMutex& mmIn)
 
                     messege.deleteMessege();
 
-                    string filePath = FileWorker::selectFile();
+                    std::string filePath = FileWorker::selectFile();
 
-                    string toSent = "FILE: " + FileWorker::getFileName(filePath) + "\nFILE:\t f5 to Load";
+                    std::string toSent = "FILE: " + FileWorker::getFileName(filePath) + "\nFILE:\t f5 to Load";
 
                     mmIn.push("\r\x1b[2K");
                     mmIn.push(toSent);
@@ -82,7 +82,7 @@ void ClientUtils::messegesGetter(MessegesMutex& mmOut, MessegesMutex& mmIn)
             {
                 messege.addSybmol(ch);
 
-                string s(1, ch);
+                std::string s(1, ch);
                 std::string text = messege.getMessege();
                 size_t pos = messege.getPositionOfCursor();
 

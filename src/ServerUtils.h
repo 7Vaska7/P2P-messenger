@@ -2,6 +2,7 @@
 
 #include <winsock2.h>
 #include <WS2tcpip.h>
+#include <vector>
 
 #include "MessageClass.h"
 #include "MessegesOutMutexClass.h"
@@ -15,5 +16,6 @@ private:
 public:
 	void messegeGetter(SOCKET& clientSocket, MessegesMutex* mmOut);
 	static int waitReturnIP(int port);
+	std::vector<std::pair<std::string, std::string>> getIPs(SOCKET IPsock, sockaddr_in broadcastAddr);
 };
 
