@@ -2,7 +2,7 @@
 
 #define DEFAULT_BUFLEN 512
 
-void ServerUtils::messegeGetter(SOCKET& clientSocket, MessegesMutex* mmIn)
+void ServerUtils::messegeGetter(SOCKET& clientSocket, MessegesMutex& mmIn)
 {
     int iResult;
 
@@ -16,26 +16,66 @@ void ServerUtils::messegeGetter(SOCKET& clientSocket, MessegesMutex* mmIn)
         {
             std::string incoming(recvbuf, iResult);
 
-            //mmIn->push("\r\x1b[2K");
-            mmIn->push(incoming);
+            mmIn.push(incoming);
 
             if (incoming[0] == '\x1A')
             {
-                mmIn->push("\n");
+                mmIn.push("\n");
                 break;
             }
         }
         else if (iResult == 0)
         {
-            mmIn->push("\x1A\n\nConnection closed\n");
+            mmIn.push("\x1A\n\nConnection closed\n");
             break;
         }
         else
         {
-            mmIn->push("\x1A\n\nrecv failed\n");
+            mmIn.push("\x1A\n\nrecv failed\n");
             break;
         }
     }
+}
+
+void ServerUtils::messegeOutHendler(SOCKET& clientSocket, MessegesMutex& mmOut)
+{
+    int iResult;
+
+    std::string outMessege;
+
+    while (true)
+    {
+        outMessege = mmOut.pop();
+
+        if (outMessege.size() != 0)
+        {
+            bool isSended = messegeSender(clientSocket, outMessege);
+
+            if (!isSended)
+            {
+                messegeSender(clientSocket, outMessege);
+            }
+        }
+    }
+}
+
+bool ServerUtils::messegeSender(SOCKET& clientSocket, std::string_view mOut)
+{
+    size_t totalSent = 0;
+    size_t dataSize = mOut.size();
+    const char* dataPtr = mOut.data();
+
+    while (totalSent < dataSize) {
+        int sent = send(clientSocket, dataPtr + totalSent, static_cast<int>(dataSize - totalSent), 0);
+
+        if (sent == SOCKET_ERROR || sent == 0) {
+            return false;
+        }
+
+        totalSent += sent;
+    }
+
+    return true;
 }
 
 int ServerUtils::waitReturnIP(int port)
@@ -48,6 +88,9 @@ int ServerUtils::waitReturnIP(int port)
     SOCKET socketFull = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
     BOOL broadcast = TRUE;
     setsockopt(socketFull, SOL_SOCKET, SO_BROADCAST, (const char*)&broadcast, sizeof(broadcast));
+
+    BOOL reuse = TRUE;
+    setsockopt(socketFull, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char*>(&reuse), sizeof(reuse));
 
     sockaddr_in addr{};
     addr.sin_family = AF_INET;

@@ -3,6 +3,11 @@
 #include "ClientUtils.h"
 #include "FileWorker.h"
 
+std::string ClientUtils::getClientMessege()
+{
+    return messege.getMessege();
+}
+
 void ClientUtils::messegesGetter(MessegesMutex& mmOut, MessegesMutex& mmIn)
 {
     while (true)
@@ -13,13 +18,18 @@ void ClientUtils::messegesGetter(MessegesMutex& mmOut, MessegesMutex& mmIn)
 
             if (ch == '\r' || ch == '\n')
             {
-                mmIn.push("\r\x1b[2K");
-                mmIn.push(messege.getMessege());
-                mmIn.push("\n>> ");
+                if (messege.getMessege().length() > 0)
+                {
+                    mmIn.push("\r\x1b[2K");
+                    mmIn.push(messege.getMessege());
+                    mmIn.push("\n>> ");
 
-                mmOut.push(messege.getMessege());
+                    mmOut.push("\r\x1b[2K");
+                    mmOut.push(messege.getMessege());
+                    mmOut.push("\n>> ");
 
-                messege.deleteMessege();
+                    messege.deleteMessege();
+                }
             }
             else if (ch == '\b')
             {

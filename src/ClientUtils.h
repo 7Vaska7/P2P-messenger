@@ -11,6 +11,7 @@ private:
 public:
 	Messege messege;
 
+	std::string getClientMessege();
 	void messegesGetter(MessegesMutex& mmOut, MessegesMutex& mmIn);
 };
 

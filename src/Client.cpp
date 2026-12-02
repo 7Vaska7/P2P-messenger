@@ -7,7 +7,6 @@
 #include "ClientUtils.h"
 #include "MessegesOutMutexClass.h"
 
-
 int startClient(MessegesMutex& mmOut, MessegesMutex& mmIn)
 {
     std::cout << "Connected to server!\n";
@@ -18,7 +17,7 @@ int startClient(MessegesMutex& mmOut, MessegesMutex& mmIn)
 
     ClientUtils clientUtils;
     std::thread tMessege(&ClientUtils::messegesGetter, std::ref(clientUtils), std::ref(mmOut), std::ref(mmIn));
-    
+
     while (true)
     {
         std::string temp = mmIn.pop();
@@ -27,6 +26,10 @@ int startClient(MessegesMutex& mmOut, MessegesMutex& mmIn)
         if (temp[0] == '\x1A')
         {
             break;
+        }
+        if (temp == "\n>> ")
+        {
+            std::cout << clientUtils.getClientMessege();
         }
     }
 
