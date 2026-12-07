@@ -20,7 +20,14 @@ int startClient(MessegesMutex& mmOut, MessegesMutex& mmIn)
 
     while (true)
     {
-        std::string temp = mmIn.pop();
+        Messege tempMes = mmIn.pop();
+        std::string temp;
+
+        if (tempMes.getMessageType() == MessageType::Message)
+            temp = tempMes.getMessege();
+        else
+            continue;
+
         std::cout << temp;
 
         if (temp[0] == '\x1A')

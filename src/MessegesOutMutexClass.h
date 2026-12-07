@@ -6,14 +6,18 @@
 #include <condition_variable>
 #include <vector>
 
+#include "MessageClass.h"
+
 class MessegesMutex
 {
 private:
-    std::queue<std::string> queue_;
+    std::queue<Messege> queue_;
     std::mutex mutex_;
     std::condition_variable cv_;
 
 public:
+    void push(Messege packet);
     void push(std::string packet);
-    std::string pop();
+    void push(MessageType type, std::string packet);
+    Messege pop();
 };

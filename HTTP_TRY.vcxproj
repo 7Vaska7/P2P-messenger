@@ -150,6 +150,7 @@
     <ClCompile Include="src\Server.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\MessegeType.h" />
     <ClInclude Include="src\ServerUtils.h" />
     <ClInclude Include="src\ClientUtils.h" />
     <ClInclude Include="src\ClientP.h" />

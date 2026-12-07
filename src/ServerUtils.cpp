@@ -1,4 +1,5 @@
 #include "ServerUtils.h"
+#include "MessageClass.h"
 
 #define DEFAULT_BUFLEN 512
 
@@ -14,24 +15,27 @@ void ServerUtils::messegeGetter(SOCKET& clientSocket, MessegesMutex& mmIn)
         iResult = recv(clientSocket, recvbuf, recvbuflen, 0);
         if (iResult > 0)
         {
-            std::string incoming(recvbuf, iResult);
+            MessageType typeMessage = static_cast<MessageType>(recvbuf[0]);
+            std::string body(recvbuf + 1, iResult - 1);
 
-            mmIn.push(incoming);
+            Messege msg(typeMessage, body);
 
-            if (incoming[0] == '\x1A')
+            mmIn.push(msg);
+
+            if (typeMessage == MessageType::System)
             {
-                mmIn.push("\n");
+                mmIn.push(MessageType::Message, "\n");
                 break;
             }
         }
         else if (iResult == 0)
         {
-            mmIn.push("\x1A\n\nConnection closed\n");
+            mmIn.push(MessageType::Message, "\x1A\n\nConnection closed\n");
             break;
         }
         else
         {
-            mmIn.push("\x1A\n\nrecv failed\n");
+            mmIn.push(MessageType::Message, "\x1A\n\nrecv failed\n");
             break;
         }
     }
@@ -41,29 +45,37 @@ void ServerUtils::messegeOutHendler(SOCKET& clientSocket, MessegesMutex& mmOut)
 {
     int iResult;
 
-    std::string outMessege;
+    Messege outMessege;
 
     while (true)
     {
         outMessege = mmOut.pop();
 
+        std::string outMessegeString = outMessege.getMessege();
+        uint8_t type = static_cast<uint8_t>(outMessege.getMessageType());
+
         if (outMessege.size() != 0)
         {
-            bool isSended = messegeSender(clientSocket, outMessege);
+            bool isSended = messegeSender(clientSocket, outMessegeString, type);
 
             if (!isSended)
             {
-                messegeSender(clientSocket, outMessege);
+                messegeSender(clientSocket, outMessegeString, type);
             }
         }
     }
 }
 
-bool ServerUtils::messegeSender(SOCKET& clientSocket, std::string_view mOut)
+bool ServerUtils::messegeSender(SOCKET& clientSocket, std::string_view mOut, uint8_t type)
 {
+    std::string packet;
+    packet.reserve(1 + mOut.size());
+    packet.push_back(static_cast<char>(type));
+    packet.append(mOut);
+
     size_t totalSent = 0;
-    size_t dataSize = mOut.size();
-    const char* dataPtr = mOut.data();
+    size_t dataSize = packet.size();
+    const char* dataPtr = packet.data();
 
     while (totalSent < dataSize) {
         int sent = send(clientSocket, dataPtr + totalSent, static_cast<int>(dataSize - totalSent), 0);
