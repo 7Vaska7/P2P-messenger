@@ -25,19 +25,24 @@ int startClient(MessegesMutex& mmOut, MessegesMutex& mmIn)
 
         if (tempMes.getMessageType() == MessageType::Message)
             temp = tempMes.getMessege();
-        else
+        else if (tempMes.getMessageType() == MessageType::System)
+        {
+            if (tempMes.getMessege() == "Leave")
+            {
+                break;
+            }
+
             continue;
+        }
+        else if (tempMes.getMessageType() == MessageType::Command)
+        {
+            if (tempMes.getMessege() == "Copy")
+            {
+                temp = clientUtils.getClientMessege();
+            }
+        }
 
         std::cout << temp;
-
-        if (temp[0] == '\x1A')
-        {
-            break;
-        }
-        if (temp == "\n>> ")
-        {
-            std::cout << clientUtils.getClientMessege();
-        }
     }
 
     return 0;

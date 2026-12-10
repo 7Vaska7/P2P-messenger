@@ -14,7 +14,8 @@ class ServerUtils
 private:
 
 public:
-	void messegeGetter(SOCKET& clientSocket, MessegesMutex& mmIn);
+	void messegeGetHandler(SOCKET& clientSocket, MessegesMutex& mmIn);
+	bool messegeGet(SOCKET& clientSocket, std::string& outData);
 
 	void messegeOutHendler(SOCKET& clientSocket, MessegesMutex& mmOut);
 	bool messegeSender(SOCKET& clientSocket, std::string_view mOut, uint8_t type);

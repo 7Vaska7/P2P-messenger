@@ -59,7 +59,7 @@ int startServer(MessegesMutex& mmOut, MessegesMutex& mmIn, std::promise<void> cl
         BOOL broadcast = TRUE;
         setsockopt(IPsock, SOL_SOCKET, SO_BROADCAST, (const char*)&broadcast, sizeof(broadcast));
 
-        DWORD timeout = 3000;
+        DWORD timeout = 1000;
         if (setsockopt(IPsock, SOL_SOCKET, SO_RCVTIMEO, (const char*)&timeout, sizeof(timeout)) == SOCKET_ERROR) {
             std::cerr << "Error setsockopt: " << WSAGetLastError() << std::endl;
         }
@@ -172,7 +172,7 @@ int startServer(MessegesMutex& mmOut, MessegesMutex& mmIn, std::promise<void> cl
 
     clientPromise.set_value();
 
-    std::thread messegeGetT(&ServerUtils::messegeGetter, &serverUtils, std::ref(clientSocket), std::ref(mmIn));
+    std::thread messegeGetT(&ServerUtils::messegeGetHandler, &serverUtils, std::ref(clientSocket), std::ref(mmIn));
     std::thread messegeSendT(&ServerUtils::messegeOutHendler, &serverUtils, std::ref(clientSocket), std::ref(mmOut));
 
     messegeGetT.join();

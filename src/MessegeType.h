@@ -4,7 +4,7 @@
 
 enum class MessageType : uint8_t
 {
-    Message = 3,
+    Message = 0,
     Command = 1,
     System = 2
 };

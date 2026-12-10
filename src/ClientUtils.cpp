@@ -3,7 +3,7 @@
 #include "ClientUtils.h"
 #include "FileWorker.h"
 
-std::string ClientUtils::getClientMessege()
+const std::string ClientUtils::getClientMessege() const
 {
     return messege.getMessege();
 }
@@ -27,6 +27,7 @@ void ClientUtils::messegesGetter(MessegesMutex& mmOut, MessegesMutex& mmIn)
                     mmOut.push("\r\x1b[2K");
                     mmOut.push(messege.getMessege());
                     mmOut.push("\n>> ");
+                    mmOut.push(MessageType::Command, "Copy");
 
                     messege.deleteMessege();
                 }
@@ -64,8 +65,7 @@ void ClientUtils::messegesGetter(MessegesMutex& mmOut, MessegesMutex& mmIn)
                     mmIn.push("You have ended the conversation");
                     mmIn.push("\n");
 
-                    const char* exitMsg = "\x1AThe person you were speaking with has ended the conversation";
-                    mmOut.push(exitMsg);
+                    mmOut.push(MessageType::System, "Leave");
                     break;
                 }
 

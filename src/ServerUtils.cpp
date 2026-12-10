@@ -1,44 +1,106 @@
 #include "ServerUtils.h"
 #include "MessageClass.h"
+#include "SystemMessegesHandler.h"
 
 #define DEFAULT_BUFLEN 512
 
-void ServerUtils::messegeGetter(SOCKET& clientSocket, MessegesMutex& mmIn)
+void ServerUtils::messegeGetHandler(SOCKET& clientSocket, MessegesMutex& mmIn)
 {
-    int iResult;
+    SystemMessegesHandler sysHandler;
+
+    bool getResult;
 
     char recvbuf[DEFAULT_BUFLEN];
     int recvbuflen = DEFAULT_BUFLEN;
 
     while (true)
     {
-        iResult = recv(clientSocket, recvbuf, recvbuflen, 0);
-        if (iResult > 0)
+        std::string body;
+        getResult = messegeGet(clientSocket, body);
+        if (getResult > 0)
         {
-            MessageType typeMessage = static_cast<MessageType>(recvbuf[0]);
-            std::string body(recvbuf + 1, iResult - 1);
+            uint8_t typeInt = 0;
 
-            Messege msg(typeMessage, body);
+            std::memcpy(&typeInt, body.data(), 1);
 
-            mmIn.push(msg);
+            body.erase(0, 1);
+
+            MessageType typeMessage = static_cast<MessageType>(typeInt);
 
             if (typeMessage == MessageType::System)
             {
-                mmIn.push(MessageType::Message, "\n");
-                break;
+                if (body == "Leave")
+                {
+                    sysHandler.SystemLeave(mmIn);
+                }
             }
+
+            Messege msg(typeMessage, body);
+            mmIn.push(msg);
         }
-        else if (iResult == 0)
+        else if (getResult == 0)
         {
-            mmIn.push(MessageType::Message, "\x1A\n\nConnection closed\n");
+            mmIn.push(MessageType::Message, "\n\nConnection closed\n");
+            mmIn.push(MessageType::System, "Leave");
             break;
         }
         else
         {
-            mmIn.push(MessageType::Message, "\x1A\n\nrecv failed\n");
+            mmIn.push(MessageType::Message, "\n\nrecv failed\n");
+            mmIn.push(MessageType::System, "Leave");
             break;
         }
     }
+}
+
+bool ServerUtils::messegeGet(SOCKET& clientSocket, std::string& outData)
+{
+    char sizeBuf[4];
+    size_t sizeReceived = 0;
+
+    while (sizeReceived < sizeof(sizeBuf))
+    {
+        int n = recv(
+            clientSocket,
+            sizeBuf + sizeReceived,
+            static_cast<int>(sizeof(sizeBuf) - sizeReceived),
+            0
+        );
+        if (n <= 0)
+            return false;
+
+        sizeReceived += static_cast<size_t>(n);
+    }
+
+    uint32_t netSize = 0;
+    std::memcpy(&netSize, sizeBuf, sizeof(netSize));
+    uint32_t dataSize = ntohl(netSize);
+
+    outData.resize(dataSize);
+    size_t totalReceived = 0;
+
+    while (totalReceived < dataSize) 
+    {
+        int received = recv(
+            clientSocket,
+            outData.data() + totalReceived,
+            static_cast<int>(dataSize - totalReceived),
+            0
+        );
+
+        if (received == SOCKET_ERROR) 
+        {
+            return false;
+        }
+        if (received == 0) 
+        {
+            return false;
+        }
+
+        totalReceived += received;
+    }
+
+    return true;
 }
 
 void ServerUtils::messegeOutHendler(SOCKET& clientSocket, MessegesMutex& mmOut)
@@ -68,8 +130,12 @@ void ServerUtils::messegeOutHendler(SOCKET& clientSocket, MessegesMutex& mmOut)
 
 bool ServerUtils::messegeSender(SOCKET& clientSocket, std::string_view mOut, uint8_t type)
 {
+    uint32_t payloadLen = static_cast<uint32_t>(1 + mOut.size());
+    uint32_t netLen = htonl(payloadLen);
+
     std::string packet;
-    packet.reserve(1 + mOut.size());
+    packet.reserve(sizeof(netLen) + payloadLen);
+    packet.append(reinterpret_cast<const char*>(&netLen), sizeof(netLen));
     packet.push_back(static_cast<char>(type));
     packet.append(mOut);
 
