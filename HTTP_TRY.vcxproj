@@ -148,8 +148,10 @@
     <ClCompile Include="src\MessegesOutMutexClass.cpp" />
     <ClCompile Include="src\NetworkUtils.cpp" />
     <ClCompile Include="src\Server.cpp" />
+    <ClCompile Include="src\SystemMessegesHandler.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\MessegeType.h" />
     <ClInclude Include="src\ServerUtils.h" />
     <ClInclude Include="src\ClientUtils.h" />
     <ClInclude Include="src\ClientP.h" />
@@ -158,6 +160,7 @@
     <ClInclude Include="src\MessegesOutMutexClass.h" />
     <ClInclude Include="src\NetworkUtilsP.h" />
     <ClInclude Include="src\ServerP.h" />
+    <ClInclude Include="src\SystemMessegesHandler.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="src\.gitignore" />

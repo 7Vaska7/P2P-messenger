@@ -14,10 +14,11 @@ class ServerUtils
 private:
 
 public:
-	void messegeGetter(SOCKET& clientSocket, MessegesMutex& mmIn);
+	void messegeGetHandler(SOCKET& clientSocket, MessegesMutex& mmIn);
+	bool messegeGet(SOCKET& clientSocket, std::string& outData);
 
 	void messegeOutHendler(SOCKET& clientSocket, MessegesMutex& mmOut);
-	bool messegeSender(SOCKET& clientSocket, std::string_view mOut);
+	bool messegeSender(SOCKET& clientSocket, std::string_view mOut, uint8_t type);
 
 	static int waitReturnIP(int port);
 	std::vector<std::pair<std::string, std::string>> getIPs(SOCKET IPsock, sockaddr_in broadcastAddr);

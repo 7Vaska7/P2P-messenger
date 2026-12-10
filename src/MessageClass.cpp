@@ -1,6 +1,11 @@
 #include "MessageClass.h"
 
 Messege::Messege() : indexOfSymbol(0) {}
+Messege::Messege(MessageType type, std::string message)
+{
+    messegeType = type;
+    messege = message;
+}
 
 std::string Messege::getMessege() const 
 {
@@ -68,4 +73,14 @@ int Messege::size()
 int Messege::getPositionOfCursor()
 {
     return indexOfSymbol;
+}
+
+MessageType Messege::getMessageType()
+{
+    return messegeType;
+}
+
+void Messege::setType(uint8_t type)
+{
+    messegeType = static_cast<MessageType>(type);
 }
