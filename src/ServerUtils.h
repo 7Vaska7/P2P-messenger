@@ -6,6 +6,8 @@
 
 #include "MessageClass.h"
 #include "MessegesOutMutexClass.h"
+#include "SystemMessegesHandler.h"
+#include "FileWorker.h"
 
 #pragma comment(lib, "Ws2_32.lib")
 
@@ -14,10 +16,10 @@ class ServerUtils
 private:
 
 public:
-	void messegeGetHandler(SOCKET& clientSocket, MessegesMutex& mmIn);
+	void messegeGetHandler(SOCKET& clientSocket, MessegesMutex& mmIn, FileWorker& FileWorker);
 	bool messegeGet(SOCKET& clientSocket, std::string& outData);
 
-	void messegeOutHendler(SOCKET& clientSocket, MessegesMutex& mmOut);
+	void messegeOutHendler(SOCKET& clientSocket, MessegesMutex& mmIn, MessegesMutex& mmOut, FileWorker& FileWorker);
 	bool messegeSender(SOCKET& clientSocket, std::string_view mOut, uint8_t type);
 
 	static int waitReturnIP(int port);

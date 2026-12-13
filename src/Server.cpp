@@ -9,6 +9,7 @@
 #include "NetworkUtilsP.h"
 #include "ServerUtils.h"
 #include "MessegesOutMutexClass.h"
+#include "FileWorker.h"
 
 #pragma comment(lib, "Ws2_32.lib")
 
@@ -172,8 +173,15 @@ int startServer(MessegesMutex& mmOut, MessegesMutex& mmIn, std::promise<void> cl
 
     clientPromise.set_value();
 
-    std::thread messegeGetT(&ServerUtils::messegeGetHandler, &serverUtils, std::ref(clientSocket), std::ref(mmIn));
-    std::thread messegeSendT(&ServerUtils::messegeOutHendler, &serverUtils, std::ref(clientSocket), std::ref(mmOut));
+    std::string ip(INET_ADDRSTRLEN, '\0');
+
+    if (inet_ntop(AF_INET, &clientAddr.sin_addr, ip.data(), static_cast<socklen_t>(ip.size())) != nullptr) 
+        ip.resize(std::strlen(ip.c_str()));
+
+    FileWorker fileWorker(ip);
+
+    std::thread messegeGetT(&ServerUtils::messegeGetHandler, &serverUtils, std::ref(clientSocket), std::ref(mmIn), std::ref(fileWorker));
+    std::thread messegeSendT(&ServerUtils::messegeOutHendler, &serverUtils, std::ref(clientSocket), std::ref(mmIn), std::ref(mmOut), std::ref(fileWorker));
 
     messegeGetT.join();
     messegeSendT.join();
