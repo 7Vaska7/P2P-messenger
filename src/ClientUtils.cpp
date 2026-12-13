@@ -77,15 +77,31 @@ void ClientUtils::messegesGetter(MessegesMutex& mmOut, MessegesMutex& mmIn)
 
                     std::string filePath = FileWorker::selectFile();
 
-                    std::string toSent = "FILE: " + FileWorker::getFileName(filePath) + "\nFILE:\t f5 to Load";
+                    if (filePath == "")
+                        continue;
+
+                    std::string toSent = "FILE: " + FileWorker::getFileName(filePath) + "\n";
 
                     mmIn.push("\r\x1b[2K");
                     mmIn.push(toSent);
                     mmIn.push("\n>> ");
+                    mmIn.push(MessageType::Command, "Copy");
 
+                    toSent += "FILE:\t f5 to Load";
+
+                    mmOut.push("\r\x1b[2K");
                     mmOut.push(toSent);
+                    mmOut.push("\n>> ");
+                    mmOut.push(MessageType::Command, "Copy");
+                    mmOut.push(MessageType::File, "Can");
+                    mmOut.push(MessageType::File, "+" + filePath);
 
                     canWrite = true;
+                }
+                else if (ch == 63)
+                {
+                    mmOut.push(MessageType::File, "Download");
+                    mmOut.push(MessageType::File, "Seeding");
                 }
             }
             else

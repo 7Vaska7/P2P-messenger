@@ -1,10 +1,8 @@
 #include "ServerUtils.h"
-#include "MessageClass.h"
-#include "SystemMessegesHandler.h"
 
 #define DEFAULT_BUFLEN 512
 
-void ServerUtils::messegeGetHandler(SOCKET& clientSocket, MessegesMutex& mmIn)
+void ServerUtils::messegeGetHandler(SOCKET& clientSocket, MessegesMutex& mmIn, FileWorker& fileWorker)
 {
     SystemMessegesHandler sysHandler;
 
@@ -32,6 +30,19 @@ void ServerUtils::messegeGetHandler(SOCKET& clientSocket, MessegesMutex& mmIn)
                 if (body == "Leave")
                 {
                     sysHandler.SystemLeave(mmIn);
+                    break;
+                }
+            }
+            if (typeMessage == MessageType::File)
+            {
+                if (body == "Can")
+                {
+                    fileWorker.canDownload = true;
+                    continue;
+                }
+                else if (body == "Seeding")
+                {
+                    fileWorker.seedFile();
                 }
             }
 
@@ -103,7 +114,7 @@ bool ServerUtils::messegeGet(SOCKET& clientSocket, std::string& outData)
     return true;
 }
 
-void ServerUtils::messegeOutHendler(SOCKET& clientSocket, MessegesMutex& mmOut)
+void ServerUtils::messegeOutHendler(SOCKET& clientSocket, MessegesMutex& mmIn, MessegesMutex& mmOut, FileWorker& fileWorker)
 {
     int iResult;
 
@@ -118,6 +129,17 @@ void ServerUtils::messegeOutHendler(SOCKET& clientSocket, MessegesMutex& mmOut)
 
         if (outMessege.size() != 0)
         {
+            if (outMessege.getMessageType() == MessageType::File && outMessegeString[0] == '+')
+            {
+                fileWorker.setDownloadFromPath(outMessegeString.substr(1));
+                continue;
+            }
+            else if (outMessege.getMessageType() == MessageType::File && outMessegeString == "Download")
+            {
+                fileWorker.downLoadFile(mmIn);
+                continue;
+            }
+
             bool isSended = messegeSender(clientSocket, outMessegeString, type);
 
             if (!isSended)

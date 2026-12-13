@@ -22,7 +22,7 @@ int main()
     servert.join();
     clientt.join();
 
-    //std::cout << "\nPress Enter to exit...";
-    //std::cin.ignore((std::numeric_limits<std::streamsize>::max)(), '\n');
-    //std::cin.get();
+    std::cout << "\nPress Enter to exit...";
+    std::cin.ignore((std::numeric_limits<std::streamsize>::max)(), '\n');
+    std::cin.get();
 }
